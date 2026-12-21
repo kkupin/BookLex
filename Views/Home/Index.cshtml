@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Бібліотека";
+}
+
+<header class="topbar">
+    <h1>Бібліотека</h1>
+    <nav>
+        <a class="pill" href="/words">Мої слова <span id="wordsCount" class="badge" hidden></span></a>
+    </nav>
+</header>
+
+<main class="page">
+    <section id="empty" class="empty" hidden>
+        <div class="empty-icon">📖</div>
+        <h2>Додайте першу книгу</h2>
+        <p>Завантажте файл <b>EPUB</b> або <b>PDF</b> з англійським текстом. Файли зберігаються лише на вашому пристрої.
+           Під час читання торкайтесь слова — і ви побачите переклад українською.</p>
+    </section>
+
+    <section id="grid" class="grid"></section>
+</main>
+
+<label class="fab" title="Додати книгу">
+    <input id="fileInput" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf" multiple hidden />
+    <span>＋</span>
+</label>
+
+<div id="toast" class="toast" hidden></div>
+
+@section Scripts {
+    <script src="~/lib/jszip/jszip.min.js"></script>
+    <script src="~/lib/epubjs/epub.min.js"></script>
+    <script src="~/lib/pdfjs/pdf.min.js"></script>
+    <script src="~/js/library.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Читання";
+    ViewData["BodyClass"] = "reader-body";
+}
+
+<div id="app" class="reader">
+    <header id="topbar" class="reader-top">
+        <a class="icon-btn" href="/" aria-label="До бібліотеки">‹</a>
+        <div id="bookTitle" class="reader-title"></div>
+        <button id="tocBtn" class="icon-btn" aria-label="Зміст">☰</button>
+        <button id="settingsBtn" class="icon-btn" aria-label="Налаштування">Aa</button>
+    </header>
+
+    <div id="stage" class="stage">
+        <div id="epubView" class="epub-view" hidden></div>
+        <div id="pdfView" class="pdf-view" hidden></div>
+        <div id="loading" class="loading">Завантаження книги…</div>
+    </div>
+
+    <footer id="bottombar" class="reader-bottom">
+        <button id="prevBtn" class="icon-btn" aria-label="Назад">‹</button>
+        <div class="progress">
+            <input id="slider" type="range" min="0" max="1000" value="0" disabled />
+            <div id="pageInfo" class="page-info">—</div>
+        </div>
+        <button id="nextBtn" class="icon-btn" aria-label="Далі">›</button>
+    </footer>
+</div>
+
+<!-- Нижнє вікно перекладу -->
+<section id="sheet" class="sheet" hidden aria-live="polite">
+    <div class="sheet-handle" id="sheetHandle"></div>
+    <div class="sheet-head">
+        <div class="sheet-word">
+            <h2 id="shWord"></h2>
+            <div id="shIpa" class="ipa"></div>
+            <div id="shTr" class="tr"><span class="spinner"></span></div>
+            <div id="shAlt" class="chips"></div>
+        </div>
+        <div class="sheet-actions">
+            <button id="shSpeak" class="round-btn" aria-label="Вимова">🔊</button>
+            <button id="shAdd" class="btn-add" type="button">＋ Додати</button>
+        </div>
+    </div>
+
+    <div class="sheet-body">
+        <details id="dSentence" class="card">
+            <summary><span class="card-icon">❝</span><span>Переклад речення</span></summary>
+            <div class="card-content">
+                <p id="shSentence" class="sentence-src"></p>
+                <p id="shSentenceTr" class="sentence-tr muted">…</p>
+            </div>
+        </details>
+
+        <details id="dDefs" class="card">
+            <summary><span class="card-icon">✦</span><span>Все про слово<small>Визначення · приклади · синоніми</small></span></summary>
+            <div id="shDefs" class="card-content"></div>
+        </details>
+    </div>
+</section>
+
+<!-- Налаштування -->
+<section id="settingsSheet" class="modal" hidden>
+    <div class="modal-box">
+        <h3>Вигляд</h3>
+        <div class="row">
+            <span>Тема</span>
+            <div class="seg" id="themeSeg">
+                <button data-theme="dark">Темна</button>
+                <button data-theme="sepia">Сепія</button>
+                <button data-theme="light">Світла</button>
+            </div>
+        </div>
+        <div class="row">
+            <span>Шрифт</span>
+            <div class="seg" id="fontSeg">
+                <button data-font="serif">З засічками</button>
+                <button data-font="sans">Без засічок</button>
+            </div>
+        </div>
+        <div class="row">
+            <span>Розмір</span>
+            <div class="seg">
+                <button id="fontMinus">A−</button>
+                <button id="fontPlus">A+</button>
+            </div>
+        </div>
+        <button id="settingsClose" class="btn-primary">Готово</button>
+    </div>
+</section>
+
+<!-- Зміст -->
+<section id="tocSheet" class="modal" hidden>
+    <div class="modal-box tall">
+        <h3>Зміст</h3>
+        <ul id="tocList" class="toc"></ul>
+        <button id="tocClose" class="btn-primary">Закрити</button>
+    </div>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+
+@section Scripts {
+    <script src="~/lib/jszip/jszip.min.js"></script>
+    <script src="~/lib/epubjs/epub.min.js"></script>
+    <script src="~/lib/pdfjs/pdf.min.js"></script>
+    <script src="~/js/wordpicker.js" asp-append-version="true"></script>
+    <script src="~/js/reader.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Мої слова";
+}
+
+<header class="topbar">
+    <a class="icon-btn" href="/" aria-label="Назад">‹</a>
+    <h1>Мої слова</h1>
+    <button id="exportBtn" class="pill" type="button">Експорт CSV</button>
+</header>
+
+<main class="page">
+    <input id="search" class="search" type="search" placeholder="Пошук слова або перекладу…" autocomplete="off" />
+    <p id="wordsEmpty" class="muted center" hidden>Поки що порожньо. Під час читання натисніть «Додати» у вікні перекладу.</p>
+    <ul id="wordList" class="word-list"></ul>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+@section Scripts {
+    <script src="~/js/words.js" asp-append-version="true"></script>
+}
