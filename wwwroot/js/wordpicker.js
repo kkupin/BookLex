@@ -108,4 +108,56 @@
         } catch (e) { /* узел мог исчезнуть при перелистывании */ }
         current = null;
     };
+
+    // ---------- подсветка уже переведённых слов ----------
+    /**
+     * Оборачивает в <span class="bl-seen"> все вхождения слов из набора words (нормализованные ключи).
+     * Обходит только текстовые узлы, меняет лишь те, где есть совпадения — быстро даже для длинных глав.
+     * Повторный вызов безопасен: уже размеченные слова пропускаются.
+     */
+    BL.markWords = function (root, words) {
+        if (!root || !words || !words.size) return 0;
+        const doc = root.ownerDocument;
+        const nodes = [];
+        const walker = doc.createTreeWalker(root, 4, {
+            acceptNode(n) {
+                const p = n.parentNode;
+                if (!p || !n.nodeValue || n.nodeValue.length < 2) return 2;
+                const tag = p.nodeName;
+                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') return 2;
+                if (p.className === 'bl-seen') return 2;
+                return 1;
+            }
+        });
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+
+        const re = /[\p{L}\p{M}][\p{L}\p{M}'’\-]*/gu;
+        let count = 0;
+        for (const n of nodes) {
+            const text = n.nodeValue;
+            let m, last = 0, frag = null;
+            re.lastIndex = 0;
+            while ((m = re.exec(text))) {
+                const tok = m[0].replace(/['’\-]+$/, '');
+                if (!tok) continue;
+                if (!words.has(BL.normWord(tok))) continue;
+                frag = frag || doc.createDocumentFragment();
+                if (m.index > last) frag.appendChild(doc.createTextNode(text.slice(last, m.index)));
+                const span = doc.createElement('span');
+                span.className = 'bl-seen';
+                span.textContent = tok;
+                frag.appendChild(span);
+                last = m.index + tok.length;
+                count++;
+            }
+            if (frag) {
+                if (last < text.length) frag.appendChild(doc.createTextNode(text.slice(last)));
+                n.parentNode.replaceChild(frag, n);
+            }
+        }
+        return count;
+    };
+
+    // для тестов в Node (jsdom)
+    if (typeof module !== 'undefined' && module.exports) module.exports = BL;
 })();

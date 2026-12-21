@@ -26,6 +26,7 @@
 <body class="@ViewData["BodyClass"]">
     @RenderBody()
 
+    <script>window.BL_USER = "@User.FindFirstValue(ClaimTypes.NameIdentifier)";</script>
     <script src="~/js/common.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
     <script>

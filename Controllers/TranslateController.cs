@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace BookLex.Controllers;
 
 [ApiController]
+[IgnoreAntiforgeryToken] // защита: cookie SameSite=Lax + JSON content-type
 [Route("api/translate")]
 [EnableRateLimiting("api")]
 public partial class TranslateController(WordLookupService words, TranslationService translations) : ControllerBase
@@ -22,9 +23,11 @@ public partial class TranslateController(WordLookupService words, TranslationSer
         if (!WordRegex().IsMatch(word)) return BadRequest(new { error = "Некоректне слово" });
 
         var result = await words.LookupAsync(word, to, ct);
-        return result is null
-            ? StatusCode(StatusCodes.Status502BadGateway, new { error = "Сервіси перекладу тимчасово недоступні" })
-            : Ok(result);
+        if (result is null)
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = "Сервіси перекладу тимчасово недоступні" });
+
+        Response.Headers.CacheControl = "private,max-age=86400"; // повторные запросы слова обслуживает кэш браузера
+        return Ok(result);
     }
 
     /// <summary>POST /api/translate/sentence  { "text": "...", "to": "uk" }</summary>

@@ -140,3 +140,33 @@ body.reader-body { overflow: hidden; }
 .btn-primary { width: 100%; margin-top: 12px; background: var(--accent); color: #fff; padding: 14px; border-radius: 14px; font-weight: 700; }
 .toc { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
 .toc button { width: 100%; text-align: left; padding: 11px 4px; border-bottom: 1px solid #e3e1db; font-size: 16px; }
+
+/* ---------- подсветка переведённых слов ---------- */
+.bl-seen { text-decoration: underline; text-decoration-color: rgba(67,165,110,.95); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pdf-view.no-seen .bl-seen { text-decoration: none; }
+.hl-btn { opacity: .55; }
+.hl-btn.on { opacity: 1; background: rgba(67,165,110,.25); }
+
+/* ---------- страница PDF: картинка и кнопка режима ---------- */
+.pdf-tools { text-align: right; margin-bottom: 10px; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+.pill.small { font-size: 13px; padding: 6px 12px; }
+.pdf-figure { text-align: center; margin: 0 0 14px; min-height: 80px; display: grid; place-items: center; }
+.pdf-figure canvas { max-width: 100%; height: auto !important; border-radius: 6px; background: #fff; }
+.note { font-size: 14px; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+.inline { display: inline; margin: 0; }
+
+/* ---------- вход / регистрация ---------- */
+body.auth-body { display: grid; place-items: center; min-height: 100dvh; padding: 20px; }
+.auth-card { width: min(100%, 400px); background: var(--card); border-radius: 22px; padding: 28px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.auth-card h1 { margin: 8px 0 4px; text-align: center; }
+.auth-card p { margin: 0 0 14px; text-align: center; }
+.auth-logo { display: block; margin: 0 auto; border-radius: 18px; }
+.auth-card label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+.auth-card input[type=email], .auth-card input[type=password] {
+    display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font-size: 16px; color: var(--fg);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+}
+.auth-card input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.auth-card label.check { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.auth-error { background: rgba(229,96,77,.15); color: var(--danger); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 14px; }
+.link { color: var(--accent); }

@@ -34,13 +34,13 @@
         const meta = { title: fallbackTitle, author: '', cover: null };
         let book;
         try {
-            book = ePub(buffer.slice(0));
-            await book.ready;
+            book = ePub(buffer);
+            await BL.withTimeout(book.ready, 20000, 'EPUB не відкривається (пошкоджений файл?)');
             const md = await book.loaded.metadata;
             if (md.title) meta.title = md.title;
             if (md.creator) meta.author = md.creator;
             try {
-                const coverUrl = await book.coverUrl();
+                const coverUrl = await BL.withTimeout(book.coverUrl(), 8000, 'cover timeout');
                 if (coverUrl) meta.cover = await blobToDownscaledDataUrl(await (await fetch(coverUrl)).blob(), 300);
             } catch (e) { /* обложки может не быть */ }
         } finally { try { book && book.destroy(); } catch (e) { } }
@@ -49,7 +49,12 @@
 
     async function readPdfMeta(buffer, fallbackTitle) {
         const meta = { title: fallbackTitle, author: '', cover: null, pages: 0 };
-        const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) }).promise;
+        const task = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)), isEvalSupported: false });
+        task.onPassword = (cb, reason) => {
+            const pw = prompt(reason === 2 ? 'Невірний пароль. Введіть пароль до PDF:' : 'Цей PDF захищено паролем. Введіть пароль:');
+            if (pw === null) task.destroy(); else cb(pw);
+        };
+        const pdf = await BL.withTimeout(task.promise, 60000, 'PDF не відкривається (пошкоджений файл?)');
         meta.pages = pdf.numPages;
         try {
             const info = (await pdf.getMetadata()).info || {};
@@ -89,13 +94,14 @@
     }
 
     async function render() {
+        const states = new Map((await BL.state.all()).map(x => [x.id, x]));
         const books = (await BL.books.all()).sort((a, b) => (b.openedAt || b.addedAt) - (a.openedAt || a.addedAt));
         empty.hidden = books.length > 0;
         grid.innerHTML = books.map((b, i) => {
             const cover = b.cover
                 ? `<img src="${b.cover}" alt="" />`
                 : `<div class="cover-ph" style="background:${COLORS[i % COLORS.length]}"><span>${BL.esc((b.title || '?').trim().charAt(0).toUpperCase())}</span></div>`;
-            const pct = Math.round((b.progress || 0) * 100);
+            const pct = Math.round(((states.get(b.id) || {}).progress || 0) * 100);
             return `<article class="book" data-id="${b.id}">
                 <a class="book-cover" href="/reader?id=${b.id}">${cover}<span class="tag">${b.type.toUpperCase()}</span></a>
                 <div class="book-title">${BL.esc(b.title)}</div>
@@ -116,7 +122,7 @@
         for (const f of files) {
             BL.toast('Додаю «' + f.name + '»…', 60000);
             try { await addFile(f); }
-            catch (e) { console.error(e); BL.toast('Не вдалося прочитати файл «' + f.name + '»'); await new Promise(r => setTimeout(r, 1800)); }
+            catch (e) { console.error(e); BL.toast('Не вдалося додати «' + f.name + '»: ' + (e && e.message ? e.message : 'помилка читання'), 6000); await new Promise(r => setTimeout(r, 3500)); }
         }
         input.value = '';
         BL.toast('Готово');
@@ -129,6 +135,7 @@
         if (!confirm('Видалити книгу з пристрою? Збережені слова залишаться.')) return;
         await BL.books.del(id);
         await BL.files.del(id);
+        await BL.state.del(id);
         render();
     });
 

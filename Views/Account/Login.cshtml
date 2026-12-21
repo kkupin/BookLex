@@ -1,0 +1,32 @@
+@model BookLex.Models.AuthForm
+@{
+    ViewData["Title"] = "Вхід";
+    ViewData["BodyClass"] = "auth-body";
+}
+<main class="auth-card">
+    <img class="auth-logo" src="/icons/icon-192.png" alt="" width="72" height="72" />
+    <h1>BookLex</h1>
+    <p class="muted">Читайте книги англійською — перекладайте одним дотиком</p>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="auth-error">@Model.Error</div>
+    }
+
+    <form method="post" asp-controller="Account" asp-action="Login">
+        <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+        <label>Email
+            <input name="Email" type="email" value="@Model.Email" required autocomplete="username" autofocus />
+        </label>
+        <label>Пароль
+            <input name="Password" type="password" required autocomplete="current-password" />
+        </label>
+        <label class="check"><input type="checkbox" name="Remember" value="true" checked="@Model.Remember" /> Запам'ятати мене</label>
+        <button class="btn-primary" type="submit">Увійти</button>
+    </form>
+
+    @if (Model.AllowRegistration)
+    {
+        <p class="muted center">Немає акаунта? <a class="link" href="/register">Зареєструватися</a></p>
+    }
+</main>

@@ -7,6 +7,7 @@
     <header id="topbar" class="reader-top">
         <a class="icon-btn" href="/" aria-label="До бібліотеки">‹</a>
         <div id="bookTitle" class="reader-title"></div>
+        <button id="hlBtn" class="icon-btn hl-btn" aria-label="Підсвічувати перекладені слова" aria-pressed="true" title="Підсвічувати перекладені слова">🖍</button>
         <button id="tocBtn" class="icon-btn" aria-label="Зміст">☰</button>
         <button id="settingsBtn" class="icon-btn" aria-label="Налаштування">Aa</button>
     </header>
@@ -79,6 +80,13 @@
             </div>
         </div>
         <div class="row">
+            <span>Режим EPUB</span>
+            <div class="seg" id="flowSeg">
+                <button data-flow="paginated">Сторінки</button>
+                <button data-flow="scrolled">Прокрутка</button>
+            </div>
+        </div>
+        <div class="row">
             <span>Розмір</span>
             <div class="seg">
                 <button id="fontMinus">A−</button>
@@ -101,9 +109,10 @@
 <div id="toast" class="toast" hidden></div>
 
 @section Scripts {
-    <script src="~/lib/jszip/jszip.min.js"></script>
-    <script src="~/lib/epubjs/epub.min.js"></script>
-    <script src="~/lib/pdfjs/pdf.min.js"></script>
+    <script src="~/lib/jszip/jszip.min.js" asp-append-version="true"></script>
+    <script src="~/lib/epubjs/epub.min.js" asp-append-version="true"></script>
+    <script src="~/lib/pdfjs/pdf.min.js" asp-append-version="true"></script>
     <script src="~/js/wordpicker.js" asp-append-version="true"></script>
+    <script src="~/js/pdftext.js" asp-append-version="true"></script>
     <script src="~/js/reader.js" asp-append-version="true"></script>
 }

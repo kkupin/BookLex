@@ -1,8 +1,7 @@
 /* BookLex Service Worker: офлайн-оболочка. API перекладу НЕ кэшируется (нужен интернет). */
-const VERSION = 'booklex-v2';
+const VERSION = 'booklex-v3';
 const SHELL = [
-    '/', '/reader', '/words',
-    '/css/site.css', '/js/common.js', '/js/wordpicker.js', '/js/library.js', '/js/reader.js', '/js/words.js',
+    '/css/site.css', '/js/common.js', '/js/wordpicker.js', '/js/pdftext.js', '/js/library.js', '/js/reader.js', '/js/words.js',
     '/lib/jszip/jszip.min.js', '/lib/epubjs/epub.min.js', '/lib/pdfjs/pdf.min.js', '/lib/pdfjs/pdf.worker.min.js',
     '/manifest.webmanifest', '/icons/icon-192.png'
 ];
@@ -23,8 +22,8 @@ self.addEventListener('fetch', e => {
     // Страницы: сначала сеть, при отсутствии интернета — из кэша (игнорируя ?id=…)
     if (req.mode === 'navigate') {
         e.respondWith(fetch(req).then(res => {
-            const copy = res.clone();
-            caches.open(VERSION).then(c => c.put(req, copy));
+            // не кэшируем страницу входа, подставленную вместо запрошенной (редирект), и ошибки
+            if (res.ok && !res.redirected) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
             return res;
         }).catch(() => caches.match(req, { ignoreSearch: true })));
         return;
